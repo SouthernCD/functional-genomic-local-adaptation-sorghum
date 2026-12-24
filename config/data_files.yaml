@@ -1,0 +1,336 @@
+# Paths are relative to PROJECT_ROOT/data.
+# Zenodo: https://doi.org/10.5281/zenodo.25583042
+#
+# source/ lists all input files, including datasets distributed
+# separately by their original providers and locally generated indexes.
+# results/ lists the analysis results deposited on Zenodo.
+# Published results are provided for inspection and reuse.
+# Intermediate files required by the notebooks are generated during analysis.
+files:
+
+  # Reference genome and annotations.
+  # Download the BTx623 v5.0 assembly and both annotation files from JGI Phytozome.
+  # https://phytozome-next.jgi.doe.gov/info/Sbicolor_v5_1
+  # Use BGZF-compressed FASTA with chromosome names Chr01 through Chr10.
+  - {"id":"reference_fasta","path":"source/Sbicolor_730_v5.0.fa.gz","description":"BTx623 v5.0 assembly sequence used with the v5.1 annotation release"}
+
+  # Both GFF3 files use 1-based inclusive coordinates on the same assembly.
+  # Tab-separated fields: seqid, source, type, start, end, score, strand, phase, attributes.
+  - {"id":"gene_annotation","path":"source/Sbicolor_730_v5.1.gene_exons.gff3.gz","description":"BTx623 v5.1 gene and exon annotation on the v5.0 assembly"}
+  - {"id":"repeat_annotation","path":"source/Sbicolor_730_v5.1.repeatmasked_assembly_v5.0.gff3.gz","description":"Repeat annotation on the BTx623 v5.0 assembly"}
+
+  # Genotypes and sample/environment metadata.
+  # Source: Morris et al. (2026), Nature. https://doi.org/10.1038/s41586-026-10229-9
+  # See the article for genotype downloads. The two VCFs and their indexes are excluded
+  # from this study's Zenodo deposit.
+  # Use coordinate-sorted, BGZF-compressed VCF 4.2 files with matching sample order.
+  # Fields: #CHROM, POS, ID, REF, ALT, QUAL, FILTER, INFO, FORMAT, then 1,676 samples.
+  # Retain variant IDs, SnpEff annotations in INFO and GT in FORMAT.
+  - {"id":"all_samples_snp_vcf","path":"source/Sorghum_d8.noduplicates.allChr.snp._markernamesadded_imputed_snpeff.vcf.gz","description":"Imputed SnpEff-annotated SNP calls for 1676 samples; merged with InDels before panel extraction"}
+  - {"id":"all_samples_indel_vcf","path":"source/Sorghum_d8.noduplicates.allChr.indel._markernamesadded_imputed_snpeff.vcf.gz","description":"Imputed SnpEff-annotated InDel calls for 1676 samples; merged with SNPs before panel extraction"}
+
+  # Source: Sorghum panel metadata associated with Morris et al. (2026).
+  # CSV fields include ISnum, PInumber, LIB, Sample, BotanicalType, CountryOfOrigin,
+  # lat, lon, MISSING_PCT and coverage. Match samples by identifier, not row order.
+  - {"id":"all_samples_metadata","path":"source/Sorghum_d8.noduplicates.allChr.metadata.csv","description":"2143 metadata records including accession mappings and genotype QC; not a one-to-one table for the 1676-sample VCFs"}
+
+  # Source: This study (S1 Data). Join accession records to environmental values by location.
+  # CSV fields include LIB, Latitude, Longitude, BotanicalType, PlotBotanicalType
+  # and one column per environmental variable named by env_id.
+  - {"id":"landrace_metadata","path":"source/landraces_metadata.csv","description":"443 landrace accessions with LIB sample IDs and geographic botanical and environmental metadata"}
+
+  # Source: This study (S1 Table). Each row documents one variable in the landrace table.
+  # CSV header: env_id,env_abbr,category,short description,description,source,units,scale,note,Reference DOI
+  - {"id":"environment_metadata","path":"source/envir_metadata.csv","description":"Definitions sources units and scales for 31 environmental variables"}
+
+  # Source: Bernardino et al. (2024). https://doi.org/10.1007/s00122-024-04761-3
+  # For each trait, standardize log2(WW/WS) within each site-year, exclude |z| > 3
+  # and average the remaining values across trials for each accession.
+  # CSV columns: LIB, Grain_yield_plast, Flowering_time_plast, Plant_height_plast
+  # and the same three traits prefixed with J2010_, J2012_ or T2010_ for individual trials.
+  - {"id":"gxe_phenotypes","path":"source/Bernardino_2024_GxE_phenotypes.csv","description":"Phenotypic plasticity for grain yield flowering time and plant height in 176 accessions; includes trial-specific and combined traits"}
+
+  # Functional genomic contexts and gene catalogs.
+  # Source: Lu et al. (2019). https://doi.org/10.1038/s41477-019-0548-z
+  # https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE128434
+  # The Zenodo source/ directory includes the ACR intervals used in this study.
+  # Gzip-compressed BED on BTx623 v5 without a header (chrom, start, end).
+  # Coordinates are 0-based with the end excluded.
+  - {"id":"accessible_chromatin_regions","path":"source/ACRs.v5.bed.gz","description":"Accessible chromatin regions used for site annotation and gene-centered spatial profiles"}
+
+  # Source: Crisp et al. (2020). https://doi.org/10.1073/pnas.2010250117
+  # Sorghum leaf bisulfite sequencing reads: SRR3286309.
+  # The Zenodo source/ directory includes the UMR intervals used in this study.
+  # These intervals use the same BED format and assembly as the ACRs.
+  - {"id":"unmethylated_regions","path":"source/UMRs.v5.bed.gz","description":"Unmethylated regions used for site annotation and gene-centered spatial profiles"}
+
+  # Source: PlantRegMap, Poales PACMAD alignment (Tian et al. 2020).
+  # https://doi.org/10.1093/nar/gkz1020
+  # The Zenodo source/ directory includes the variant-level phyloP scores used in this study.
+  # Compressed CSV header: ID,phyloP. Match scores to the variant IDs used in the VCFs.
+  - {"id":"phylop_scores","path":"source/Sbi_PhyloP.csv.gz","description":"Variant ID to phyloP score table used to classify conserved neutral and accelerated sites"}
+
+  # Source: Sorghum NAM maps from Bouchet et al. (2017). https://doi.org/10.1534/genetics.116.198499
+  # Estimate rates in five-marker windows for each family, interpolate at 1 kb intervals
+  # and average across families. Compressed CSV header: chr,bp,meanCmPerBp (rates in cM/bp).
+  - {"id":"recombination_map","path":"source/avg_cM_genomewide_NAM_population.csv.gz","description":"NAM recombination estimates with chr bp and meanCmPerBp columns; used for recombination contexts and genomic landscapes"}
+
+  # Source: This study. SNPfold 1.01 compared reference and alternative mRNA sequences
+  # with 40 nt on each side of the focal SNP. CC_BPPROB < 0.8 defines riboSNitches.
+  # Compressed CSV fields include ID, gene_id, variant_id, chrom, pos, ref, alt,
+  # strand, status, CC_BPPROB and CC_SHANNON.
+  - {"id":"snpfold_results","path":"source/snpfold.results.csv.gz","description":"Prepared SNPfold results including CC_BPPROB used to define riboSNitch sites"}
+
+  # Source: This study (S4 Data). Combine literature-curated genes with sorghum
+  # orthologs of Arabidopsis flowering genes from FLOR-ID identified using OrthoFinder.
+  # https://doi.org/10.1093/nar/gkv1054
+  # CSV header: Gene_ID,Annotation_source,Gene Name,Cloned,Arabidopsis_Orthologs
+  - {"id":"flowering_genes","path":"source/Sorghum_flowering_genes.csv","description":"312 flowering-gene catalog records with annotation source and cloned-gene status; used for gene sets and cis-eQTL enrichment"}
+
+  # Source: This study. OrthoFinder v2.5.4 hierarchical orthogroups for Poaceae.
+  # The Zenodo source/ directory includes the OrthoFinder output used in this study.
+  # Compressed TSV columns: HOG, OG, Gene Tree Parent Clade, then one column per species.
+  # The Sbic column lists sorghum gene IDs separated by commas.
+  - {"id":"poaceae_hog","path":"source/Poaceae_HOG.tsv.gz","description":"Hierarchical orthogroups including Sbic gene membership used for gene-family contexts"}
+
+  # Source: This study. Compute Pearson correlations from the public RNA-seq TPM matrix
+  # and retain edges with mutual rank-based N3 weights of at least 0.01.
+  # Compressed TSV without a header: gene ID, gene ID, weight.
+  - {"id":"gcn_edges","path":"source/edge_weight_N3.0.01.tsv.gz","description":"Prepared gene coexpression network edges and weights used for module and hub contexts"}
+
+  # Source: This study (S7 Data). ClusterONE v1.0 applied to the weighted network above.
+  # Compressed text without a header, with one module of tab-separated gene IDs per line.
+  - {"id":"clusterone_modules","path":"source/edge_weight_N3.0.01.clusterone.txt.gz","description":"Prepared ClusterONE modules with tab-separated gene members per line"}
+
+  # Expression matrices and prepared cis-eQTL inputs.
+  # Source: NCBI Sequence Read Archive (run accessions in S6 Data).
+  # Process reads with fastp, HISAT2 and featureCounts and calculate TPM.
+  # Compressed CSV: Gene followed by one column per retained run, named by run accession.
+  - {"id":"public_rnaseq_tpm","path":"source/Sbi_NCBI_SRA_TPMs.csv.gz","description":"Gene TPM matrix across 1923 public sequencing runs used for expression-level and variability contexts"}
+
+  # Source: Mangal et al. (2025). https://doi.org/10.1111/tpj.70250
+  # TPMs.csv: https://doi.org/10.6084/m9.figshare.27936195.v1
+  # CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  # Retain the 318 samples matched to genotypes. Compressed CSV: Gene Name followed by sample IDs.
+  - {"id":"rnaseq_tpm","path":"source/RNAseqPanel.tpm.csv.gz","description":"Gene TPM matrix for the 318-sample RNA-seq panel used in cis-eQTL follow-up analyses"}
+
+  # Source: This study. GEMMA associations for variants within each gene and its 15 kb flanks.
+  # Compressed CSV header: ID,CHROM,POS,REF,ALT,BETA,P_WALD,PASS_FDR,GENE
+  - {"id":"cis_eqtl_sites","path":"source/cis_eQTL_all_genes_sites.csv.gz","description":"Prepared cis-eQTL site association statistics including GENE P_WALD and effect estimates"}
+
+  # Source: This study. Minimum cis-association P value per gene for observed expression
+  # and 100 permutations. Compressed CSV header: pval,type. Values of type are obs and perm.
+  - {"id":"cis_eqtl_permutation_pvalues","path":"source/eQTL_perm_pval.csv.gz","description":"Observed and permuted P values with pval and type columns used to estimate empirical cis-eQTL FDR"}
+
+  # Promoter mutagenesis measurements; preserve the existing source subdirectory.
+  # Source: Groover et al. (2026). https://doi.org/10.1038/s41587-026-03046-y
+  # See the article for the sorghum CSVs (3A, 3B, 3C, 2B and 2C).
+  # Gzip each file with its original header and keep it under source/Groover_2026_nbt/.
+  # For 3A through 3C retain barcode columns, matching_bcs, mut_forbidden, muts_oprc,
+  # mut_tss0 and the expression measurements (mean_lrr_all, mean_lrr_loge or mean_lrr_log2).
+  - {"id":"groover_sbpase","path":"source/Groover_2026_nbt/3A_sorghum.csv.gz","description":"SBPase barcode-level promoter mutagenesis measurements used to estimate mutation effects and spatial profiles"}
+  - {"id":"groover_raf1","path":"source/Groover_2026_nbt/3B_sorghum.csv.gz","description":"Raf1 barcode-level promoter mutagenesis measurements used to estimate mutation effects and spatial profiles"}
+  - {"id":"groover_psbs","path":"source/Groover_2026_nbt/3C_sorghum.csv.gz","description":"PsbS barcode-level promoter mutagenesis measurements used to estimate mutation effects and spatial profiles"}
+
+  # The current notebooks use 3A through 3C only.
+  - {"id":"groover_2b","path":"source/Groover_2026_nbt/2B_sorghum.csv.gz","description":"Additional barcode-level promoter mutagenesis measurements; not read by the current notebooks and gene assignment remains unconfirmed"}
+  - {"id":"groover_2c","path":"source/Groover_2026_nbt/2C_sorghum.csv.gz","description":"Additional barcode-level promoter mutagenesis measurements; not read by the current notebooks and gene assignment remains unconfirmed"}
+
+  # Natural Earth country boundaries and shapefile companions for geographic maps.
+  # Source: Natural Earth, Admin 0 Countries, 1:10m, v5.1.1 (public domain).
+  # https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/
+  # Keep the geometry (.shp), index (.shx), attributes (.dbf), projection (.prj)
+  # and character encoding (.cpg) together under the same base name.
+  - {"id":"world_map_shapefile","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp","description":"Natural Earth 1:10m country boundary geometries for accession and environmental maps"}
+  - {"id":"world_map_shx","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shx","description":"Country boundary shapefile geometry index"}
+  - {"id":"world_map_dbf","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.dbf","description":"Country boundary shapefile attributes"}
+  - {"id":"world_map_prj","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.prj","description":"Country boundary shapefile coordinate reference system"}
+  - {"id":"world_map_cpg","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.cpg","description":"Country boundary shapefile character encoding"}
+
+  # The version text and HTML documentation accompany the Natural Earth release.
+  - {"id":"world_map_version","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.VERSION.txt","description":"Version identifier supplied with the Natural Earth boundary dataset"}
+  - {"id":"world_map_readme","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.README.html","description":"Dataset documentation supplied with the Natural Earth boundaries"}
+
+  # Natural Earth name changes and release notes.
+  # Source: The same Natural Earth archive. These optional files document the release.
+  # Change logs include wd_id, status, variable, value_old and value_new.
+  # Name tables include wd_id, wd_id_new and population. Keep the original CSV and Markdown files.
+  - {"id":"world_map_changes_log_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.changes_log.csv","description":"Natural Earth change log (CSV)"}
+  - {"id":"world_map_changes_log_csv_md","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.changes_log.csv.md","description":"Natural Earth change log (Markdown)"}
+  - {"id":"world_map_new_names_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.new_names.csv","description":"Natural Earth country names (CSV)"}
+  - {"id":"world_map_shp_changes_log_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp.changes_log.csv","description":"Natural Earth change log for the shapefile (CSV)"}
+  - {"id":"world_map_shp_changes_log_csv_md","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp.changes_log.csv.md","description":"Natural Earth change log for the shapefile (Markdown)"}
+  - {"id":"world_map_shp_new_names_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp.new_names.csv","description":"Natural Earth country names for the shapefile (CSV)"}
+  - {"id":"world_map_shp_summary_log_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp.summary_log.csv","description":"Natural Earth summary of changes for the shapefile (CSV)"}
+  - {"id":"world_map_shp_summary_log_csv_md","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp.summary_log.csv.md","description":"Natural Earth summary of changes for the shapefile (Markdown)"}
+  - {"id":"world_map_summary_log_csv","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.summary_log.csv","description":"Natural Earth summary of changes (CSV)"}
+  - {"id":"world_map_summary_log_csv_md","path":"source/natural_earth/ne_10m_admin_0_countries/ne_10m_admin_0_countries.summary_log.csv.md","description":"Natural Earth summary of changes (Markdown)"}
+
+  # Reference genome and genotype indexes and coordinate tables.
+  # Source: BTx623 v5.0 FASTA above. Generated by get_chr_len_df in src/gwas.py.
+  # CSV header: CHROM,LEN (length in bp).
+  - {"id":"chromosome_lengths","path":"source/Sbicolor_730_v5.0.fa.gz.ChrLen.csv","description":"Chromosome lengths for the BTx623 v5.0 assembly"}
+
+  # Run samtools faidx on the BGZF-compressed reference to create the FASTA index
+  # (.fai) and the matching compressed block index (.gzi).
+  - {"id":"reference_fai","path":"source/Sbicolor_730_v5.0.fa.gz.fai","description":"FASTA index for the reference genome"}
+  - {"id":"reference_gzi","path":"source/Sbicolor_730_v5.0.fa.gz.gzi","description":"Compressed file index for the reference genome"}
+
+  # Source: BTx623 v5.1 gene annotation above. Generated by get_gene_range_df in src/feature.py.
+  # CSV header: GENE,CHROM,START,END,STRAND
+  - {"id":"gene_ranges","path":"source/Sbicolor_730_v5.1.gene_exons.gff3.gz.GeneRange.csv","description":"Gene coordinates from the v5.1 annotation"}
+
+  # Run tabix -p vcf on each local VCF to generate its matching binary index.
+  # Both indexes are excluded from this study's Zenodo deposit.
+  - {"id":"all_samples_indel_tbi","path":"source/Sorghum_d8.noduplicates.allChr.indel._markernamesadded_imputed_snpeff.vcf.gz.tbi","description":"Tabix index for the imputed InDel calls"}
+  - {"id":"all_samples_snp_tbi","path":"source/Sorghum_d8.noduplicates.allChr.snp._markernamesadded_imputed_snpeff.vcf.gz.tbi","description":"Tabix index for the imputed SNP calls"}
+
+  # Genome-wide environmental GWAS.
+  # Compressed CSV header: ID,CHROM,POS,REF,ALT,MAF,BETA,SE,P_WALD,FDR
+  # BETA is the estimated effect per additional copy of ALT.
+  # MAF is the minor allele frequency.
+  - {"id":"gwas_bio1","path":"results/gwas/bio1/bio1.gemma/bio1.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio1 (TMA)"}
+  - {"id":"gwas_bio2","path":"results/gwas/bio2/bio2.gemma/bio2.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio2 (TRD)"}
+  - {"id":"gwas_bio3","path":"results/gwas/bio3/bio3.gemma/bio3.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio3 (ISO)"}
+  - {"id":"gwas_bio4","path":"results/gwas/bio4/bio4.gemma/bio4.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio4 (TSE)"}
+  - {"id":"gwas_bio7","path":"results/gwas/bio7/bio7.gemma/bio7.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio7 (TAR)"}
+  - {"id":"gwas_bio8","path":"results/gwas/bio8/bio8.gemma/bio8.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio8 (TWQ)"}
+  - {"id":"gwas_bio9","path":"results/gwas/bio9/bio9.gemma/bio9.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio9 (TDQ)"}
+  - {"id":"gwas_bio10","path":"results/gwas/bio10/bio10.gemma/bio10.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio10 (THQ)"}
+  - {"id":"gwas_bio11","path":"results/gwas/bio11/bio11.gemma/bio11.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio11 (TCQ)"}
+  - {"id":"gwas_bio15","path":"results/gwas/bio15/bio15.gemma/bio15.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio15 (PSE)"}
+  - {"id":"gwas_bio16","path":"results/gwas/bio16/bio16.gemma/bio16.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio16 (PWQ)"}
+  - {"id":"gwas_bio17","path":"results/gwas/bio17/bio17.gemma/bio17.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio17 (PDQ)"}
+  - {"id":"gwas_bio18","path":"results/gwas/bio18/bio18.gemma/bio18.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for precipitation of the warmest quarter (PHQ)"}
+  - {"id":"gwas_bio19","path":"results/gwas/bio19/bio19.gemma/bio19.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for bio19 (PCQ)"}
+  - {"id":"gwas_ai","path":"results/gwas/ai/ai.gemma/ai.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for ai (AI)"}
+  - {"id":"gwas_gsl","path":"results/gwas/gsl/gsl.gemma/gsl.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for growing season length (GSL)"}
+  - {"id":"gwas_par_q1","path":"results/gwas/PAR_Q1/PAR_Q1.gemma/PAR_Q1.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for PAR_Q1 (RQ1)"}
+  - {"id":"gwas_par_q2","path":"results/gwas/PAR_Q2/PAR_Q2.gemma/PAR_Q2.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for PAR_Q2 (RQ2)"}
+  - {"id":"gwas_par_q3","path":"results/gwas/PAR_Q3/PAR_Q3.gemma/PAR_Q3.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for PAR_Q3 (RQ3)"}
+  - {"id":"gwas_par_q4","path":"results/gwas/PAR_Q4/PAR_Q4.gemma/PAR_Q4.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for PAR_Q4 (RQ4)"}
+  - {"id":"gwas_alt","path":"results/gwas/alt/alt.gemma/alt.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for alt (ALT)"}
+  - {"id":"gwas_topowet","path":"results/gwas/topoWet/topoWet.gemma/topoWet.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for topoWet (TWI)"}
+  - {"id":"gwas_al","path":"results/gwas/al/al.gemma/al.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for soil extractable aluminium (AL)"}
+  - {"id":"gwas_ph","path":"results/gwas/ph/ph.gemma/ph.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for ph (PH)"}
+  - {"id":"gwas_nto","path":"results/gwas/NTO/NTO.gemma/NTO.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for NTO (NTO)"}
+  - {"id":"gwas_tph","path":"results/gwas/TPH/TPH.gemma/TPH.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for TPH (PHS)"}
+  - {"id":"gwas_clyppt","path":"results/gwas/CLYPPT/CLYPPT.gemma/CLYPPT.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for CLYPPT (CLY)"}
+  - {"id":"gwas_soil_m","path":"results/gwas/soil_m/soil_m.gemma/soil_m.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for soil_m (SMC)"}
+  - {"id":"gwas_wtd","path":"results/gwas/WTD/WTD.gemma/WTD.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for WTD (WTD)"}
+  - {"id":"gwas_striga","path":"results/gwas/striga/striga.gemma/striga.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for Striga habitat suitability (STR)"}
+  - {"id":"gwas_striga_crop","path":"results/gwas/striga_crop/striga_crop.gemma/striga_crop.gemma.gwas_df.csv.gz","description":"Genome-wide GEMMA association statistics for striga_crop (STC)"}
+
+  # Environmental GWAS of coding variants.
+  - {"id":"gwas_cds_bio1","path":"results/gwas/bio1/bio1_cds.gemma/bio1_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio1 (TMA)"}
+  - {"id":"gwas_cds_bio2","path":"results/gwas/bio2/bio2_cds.gemma/bio2_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio2 (TRD)"}
+  - {"id":"gwas_cds_bio3","path":"results/gwas/bio3/bio3_cds.gemma/bio3_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio3 (ISO)"}
+  - {"id":"gwas_cds_bio4","path":"results/gwas/bio4/bio4_cds.gemma/bio4_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio4 (TSE)"}
+  - {"id":"gwas_cds_bio7","path":"results/gwas/bio7/bio7_cds.gemma/bio7_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio7 (TAR)"}
+  - {"id":"gwas_cds_bio8","path":"results/gwas/bio8/bio8_cds.gemma/bio8_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio8 (TWQ)"}
+  - {"id":"gwas_cds_bio9","path":"results/gwas/bio9/bio9_cds.gemma/bio9_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio9 (TDQ)"}
+  - {"id":"gwas_cds_bio10","path":"results/gwas/bio10/bio10_cds.gemma/bio10_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio10 (THQ)"}
+  - {"id":"gwas_cds_bio11","path":"results/gwas/bio11/bio11_cds.gemma/bio11_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio11 (TCQ)"}
+  - {"id":"gwas_cds_bio15","path":"results/gwas/bio15/bio15_cds.gemma/bio15_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio15 (PSE)"}
+  - {"id":"gwas_cds_bio16","path":"results/gwas/bio16/bio16_cds.gemma/bio16_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio16 (PWQ)"}
+  - {"id":"gwas_cds_bio17","path":"results/gwas/bio17/bio17_cds.gemma/bio17_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio17 (PDQ)"}
+  - {"id":"gwas_cds_bio18","path":"results/gwas/bio18/bio18_cds.gemma/bio18_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for precipitation of the warmest quarter (PHQ)"}
+  - {"id":"gwas_cds_bio19","path":"results/gwas/bio19/bio19_cds.gemma/bio19_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for bio19 (PCQ)"}
+  - {"id":"gwas_cds_ai","path":"results/gwas/ai/ai_cds.gemma/ai_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for ai (AI)"}
+  - {"id":"gwas_cds_gsl","path":"results/gwas/gsl/gsl_cds.gemma/gsl_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for growing season length (GSL)"}
+  - {"id":"gwas_cds_par_q1","path":"results/gwas/PAR_Q1/PAR_Q1_cds.gemma/PAR_Q1_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for PAR_Q1 (RQ1)"}
+  - {"id":"gwas_cds_par_q2","path":"results/gwas/PAR_Q2/PAR_Q2_cds.gemma/PAR_Q2_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for PAR_Q2 (RQ2)"}
+  - {"id":"gwas_cds_par_q3","path":"results/gwas/PAR_Q3/PAR_Q3_cds.gemma/PAR_Q3_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for PAR_Q3 (RQ3)"}
+  - {"id":"gwas_cds_par_q4","path":"results/gwas/PAR_Q4/PAR_Q4_cds.gemma/PAR_Q4_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for PAR_Q4 (RQ4)"}
+  - {"id":"gwas_cds_alt","path":"results/gwas/alt/alt_cds.gemma/alt_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for alt (ALT)"}
+  - {"id":"gwas_cds_topowet","path":"results/gwas/topoWet/topoWet_cds.gemma/topoWet_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for topoWet (TWI)"}
+  - {"id":"gwas_cds_al","path":"results/gwas/al/al_cds.gemma/al_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for soil extractable aluminium (AL)"}
+  - {"id":"gwas_cds_ph","path":"results/gwas/ph/ph_cds.gemma/ph_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for ph (PH)"}
+  - {"id":"gwas_cds_nto","path":"results/gwas/NTO/NTO_cds.gemma/NTO_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for NTO (NTO)"}
+  - {"id":"gwas_cds_tph","path":"results/gwas/TPH/TPH_cds.gemma/TPH_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for TPH (PHS)"}
+  - {"id":"gwas_cds_clyppt","path":"results/gwas/CLYPPT/CLYPPT_cds.gemma/CLYPPT_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for CLYPPT (CLY)"}
+  - {"id":"gwas_cds_soil_m","path":"results/gwas/soil_m/soil_m_cds.gemma/soil_m_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for soil_m (SMC)"}
+  - {"id":"gwas_cds_wtd","path":"results/gwas/WTD/WTD_cds.gemma/WTD_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for WTD (WTD)"}
+  - {"id":"gwas_cds_striga","path":"results/gwas/striga/striga_cds.gemma/striga_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for Striga habitat suitability (STR)"}
+  - {"id":"gwas_cds_striga_crop","path":"results/gwas/striga_crop/striga_crop_cds.gemma/striga_crop_cds.gemma.gwas_df.csv.gz","description":"GEMMA association statistics for CDS variants for striga_crop (STC)"}
+
+  # Gene-level associations for the four focal environmental variables.
+  # Compressed CSV header: ID,CHROM,START,END,STRAND,NSNPS,P_VALUE,FDR
+  # GWAS sample sizes: bio18 (443), gsl (442), al (437), striga (440).
+  # START and END are 1-based inclusive gene coordinates. MAGMA tests include
+  # 2 kb on each side of the gene. NSNPS counts SNPs in the test.
+  # P_VALUE is MAGMA's PERMP_MULTI. FDR is the Benjamini-Hochberg adjusted
+  # P value across genes for each environmental variable.
+  - {"id":"magma_bio18","path":"results/gwas/bio18/bio18.magma/bio18.magma.gwas_df.csv.gz","description":"MAGMA gene-level association statistics for precipitation of the warmest quarter (PHQ)"}
+  - {"id":"magma_gsl","path":"results/gwas/gsl/gsl.magma/gsl.magma.gwas_df.csv.gz","description":"MAGMA gene-level association statistics for growing season length (GSL)"}
+  - {"id":"magma_al","path":"results/gwas/al/al.magma/al.magma.gwas_df.csv.gz","description":"MAGMA gene-level association statistics for soil extractable aluminium (AL)"}
+  - {"id":"magma_striga","path":"results/gwas/striga/striga.magma/striga.magma.gwas_df.csv.gz","description":"MAGMA gene-level association statistics for Striga habitat suitability (STR)"}
+
+  # Environmental GWAS plots.
+  - {"id":"gwas_plot_bio18","path":"results/gwas/bio18/bio18.gemma/bio18.gemma.gwas_df_gwas_summary.csv.gz","description":"Variant P values, FDR and inclusion flags for Manhattan plots, Q–Q plots and histograms for precipitation of the warmest quarter (PHQ)"}
+  - {"id":"gwas_plot_gsl","path":"results/gwas/gsl/gsl.gemma/gsl.gemma.gwas_df_gwas_summary.csv.gz","description":"Variant P values, FDR and inclusion flags for Manhattan plots, Q–Q plots and histograms for growing season length (GSL)"}
+  - {"id":"gwas_plot_al","path":"results/gwas/al/al.gemma/al.gemma.gwas_df_gwas_summary.csv.gz","description":"Variant P values, FDR and inclusion flags for Manhattan plots, Q–Q plots and histograms for soil extractable aluminium (AL)"}
+  - {"id":"gwas_plot_striga","path":"results/gwas/striga/striga.gemma/striga.gemma.gwas_df_gwas_summary.csv.gz","description":"Variant P values, FDR and inclusion flags for Manhattan plots, Q–Q plots and histograms for Striga habitat suitability (STR)"}
+
+  # cis-eQTLs and candidate genes for cis-regulatory adaptation.
+  - {"id":"cis_eqtl_egenes","path":"results/cis_eQTL/cis_eQTL.egenes.csv.gz","description":"Genes with significant cis-eQTLs, lead variants and significance thresholds"}
+  - {"id":"gsl_cis_regulatory_candidates","path":"results/cis_eQTL/reg_GEA.gsl.flank15000.candidates.csv.gz","description":"Candidate genes for cis-regulatory adaptation to growing season length with paired cis-eQTL and GEA variants and their LD"}
+
+  # Population structure, environmental variation and LD decay.
+  - {"id":"landrace_nj_tree","path":"results/landraces.snp_pruned.maf0.01.win15kb.step50.r20.5.ibs.nj.tree","description":"Neighbor-joining tree of the landraces based on LD-pruned SNPs"}
+  - {"id":"rda_env_contrib","path":"results/RDA/landraces.snp_pruned.maf0.01.win15kb.step50.r20.5/rda_env_contrib.csv","description":"Environmental variable contributions to the first two RDA axes"}
+  - {"id":"rda_explained","path":"results/RDA/landraces.snp_pruned.maf0.01.win15kb.step50.r20.5/rda_explained.csv","description":"Variance explained by the RDA axes and model fit statistics"}
+  - {"id":"rda_samples","path":"results/RDA/landraces.snp_pruned.maf0.01.win15kb.step50.r20.5/rda_samples.csv","description":"Landrace scores on the first two RDA axes"}
+  - {"id":"env_correlation_matrix","path":"results/env_correlation_matrix.csv","description":"Pairwise correlations among the 31 environmental variables"}
+  - {"id":"ld_decay","path":"results/landraces_qc_maf0.05_het0.05.vcf.gz.ld_decay.csv.gz","description":"Chromosome-specific LD sums, pair counts and means by distance"}
+  - {"id":"ld_decay_thresholds","path":"results/landraces_qc_maf0.05_het0.05.vcf.gz.ld_decay.threshold_distances.csv.gz","description":"Distances at which LD reaches the specified thresholds"}
+  - {"id":"multiscale_ld_decay","path":"results/landraces_qc_maf0.05_het0.05.vcf.gz.multiscale_ld_decay.csv.gz","description":"LD decay up to 50 Mb with distance bins and sampled pair counts"}
+  - {"id":"population_genome_tracks","path":"results/landraces_genome_tracks_1000000bp.csv.gz","description":"Genomic features and population genetic statistics in 1 Mb windows"}
+
+  # Genomic features and genotype–environment associations.
+  - {"id":"landscape_cloned_bins","path":"results/genomic_gea_landscape.cloned_bins.csv.gz","description":"Genomic bins containing cloned flowering-time genes"}
+  - {"id":"landscape_cloned_genes","path":"results/genomic_gea_landscape.cloned_genes.csv.gz","description":"Genomic positions of cloned flowering-time genes"}
+  - {"id":"landscape_main","path":"results/genomic_gea_landscape.main.csv.gz","description":"Genomic features and GEA enrichment by genomic bin with raw and plotted values"}
+  - {"id":"gsl_locus_lwd1","path":"results/flowering_time_genes/Sobic.004G161701.v5.1.gsl.compact.csv.gz","description":"Local GSL associations, cis-eQTLs and gene models for LWD1"}
+  - {"id":"gsl_locus_elf3","path":"results/flowering_time_genes/Sobic.009G257300.v5.1.gsl.compact.csv.gz","description":"Local GSL associations, cis-eQTLs and gene models for ELF3"}
+
+  # Functional enrichment and LD scores.
+  - {"id":"functional_enrichment","path":"results/enrichment/local_adaptation/genomic_gene_features.main.csv.gz","description":"Observed and permuted site- and gene-level GEA enrichment statistics across functional categories"}
+  - {"id":"flowering_gene_enrichment","path":"results/enrichment/flowering_time_genes/flowering_time_genes.csv.gz","description":"Observed and permuted Jaccard indices for flowering-time gene enrichment"}
+  - {"id":"flowering_gene_histogram","path":"results/enrichment/flowering_time_genes/flowering_time_genes.histogram.csv.gz","description":"Histogram bins and counts for flowering-time gene enrichment"}
+  - {"id":"flowering_non_coding_vs_coding_enrichment","path":"results/enrichment/flowering_time_genes/non_coding_vs_coding/flowering_non_coding_vs_coding.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Non-CDS versus CDS variants in the full flowering-time gene set with observed and permuted GEA enrichment statistics"}
+  - {"id":"flowering_non_coding_vs_coding_ld_score","path":"results/enrichment/flowering_time_genes/non_coding_vs_coding/flowering_non_coding_vs_coding.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Non-CDS versus CDS variants in the full flowering-time gene set with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"genomic_compartments_enrichment","path":"results/enrichment/local_adaptation/genomic_compartments.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Genomic compartments with observed and permuted GEA enrichment statistics"}
+  - {"id":"genomic_compartments_ld_score","path":"results/enrichment/local_adaptation/genomic_compartments.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Genomic compartments with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"gene_structure_genic_enrichment","path":"results/enrichment/local_adaptation/gene_structure.genic.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Gene structures against a genic background with observed and permuted GEA enrichment statistics"}
+  - {"id":"gene_structure_genic_ld_score","path":"results/enrichment/local_adaptation/gene_structure.genic.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Gene structures against a genic background with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"gene_structure_genome_enrichment","path":"results/enrichment/local_adaptation/gene_structure.genome.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Gene structures against a genome-wide background with observed and permuted GEA enrichment statistics"}
+  - {"id":"gene_structure_genome_ld_score","path":"results/enrichment/local_adaptation/gene_structure.genome.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Gene structures against a genome-wide background with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"coding_mutations_consequences_enrichment","path":"results/enrichment/local_adaptation/coding_mutations.consequences.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Coding consequences with observed and permuted GEA enrichment statistics"}
+  - {"id":"coding_mutations_consequences_ld_score","path":"results/enrichment/local_adaptation/coding_mutations.consequences.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Coding consequences with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"coding_mutations_lof_frequency_enrichment","path":"results/enrichment/local_adaptation/coding_mutations.lof_frequency.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Rare putative loss-of-function variants with observed and permuted GEA enrichment statistics"}
+  - {"id":"coding_mutations_lof_frequency_ld_score","path":"results/enrichment/local_adaptation/coding_mutations.lof_frequency.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Rare putative loss-of-function variants with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"epigenomic_features_acrs_enrichment","path":"results/enrichment/local_adaptation/epigenomic_features.acrs.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Accessible chromatin regions (ACRs) with observed and permuted GEA enrichment statistics"}
+  - {"id":"epigenomic_features_acrs_ld_score","path":"results/enrichment/local_adaptation/epigenomic_features.acrs.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Accessible chromatin regions (ACRs) with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"epigenomic_features_umrs_enrichment","path":"results/enrichment/local_adaptation/epigenomic_features.umrs.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Unmethylated regions (UMRs) with observed and permuted GEA enrichment statistics"}
+  - {"id":"epigenomic_features_umrs_ld_score","path":"results/enrichment/local_adaptation/epigenomic_features.umrs.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Unmethylated regions (UMRs) with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"ribosnitches_enrichment","path":"results/enrichment/local_adaptation/ribosnitches.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Predicted riboSNitches with observed and permuted GEA enrichment statistics"}
+  - {"id":"ribosnitches_ld_score","path":"results/enrichment/local_adaptation/ribosnitches.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Predicted riboSNitches with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"phylogenetic_conservation_enrichment","path":"results/enrichment/local_adaptation/phylogenetic_conservation.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Phylogenetic conservation with observed and permuted GEA enrichment statistics"}
+  - {"id":"phylogenetic_conservation_ld_score","path":"results/enrichment/local_adaptation/phylogenetic_conservation.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Phylogenetic conservation with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"minor_allele_frequency_enrichment","path":"results/enrichment/local_adaptation/minor_allele_frequency.enrichment.csv.gz","description":"Observed and permuted GEA enrichment statistics by minor allele frequency class"}
+  - {"id":"nucleotide_diversity_enrichment","path":"results/enrichment/local_adaptation/nucleotide_diversity.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Nucleotide diversity (π) with observed and permuted GEA enrichment statistics"}
+  - {"id":"nucleotide_diversity_ld_score","path":"results/enrichment/local_adaptation/nucleotide_diversity.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Nucleotide diversity (π) with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"proximal_components_enrichment","path":"results/enrichment/local_adaptation/proximal_components.enrichment_and_ld_score_bg_to_fg.enrichment.csv.gz","description":"Components of gene-proximal regions with observed and permuted GEA enrichment statistics"}
+  - {"id":"proximal_components_ld_score","path":"results/enrichment/local_adaptation/proximal_components.enrichment_and_ld_score_bg_to_fg.ld_score.csv.gz","description":"Components of gene-proximal regions with mean LD scores by GEA rank bin for observed and shuffled GEA scores"}
+  - {"id":"gene_level_features_enrichment","path":"results/enrichment/local_adaptation/gene_level_features.enrichment.csv.gz","description":"Observed and permuted Jaccard indices for gene properties"}
+  - {"id":"low_diversity_enrichment","path":"results/enrichment/low_diversity_and_rare_variants.csv.gz","description":"Observed and permuted annotation overlaps with low-diversity windows and low-frequency CDS variants"}
+
+  # Spatial profiles around genes, variance partitioning and genomic prediction.
+  - {"id":"gene_profiles_gsl","path":"results/spatial_distribution/gsl.gene_profiles.csv.gz","description":"Spatial profiles around GSL-associated genes with random gene set percentiles and gene and UTR lengths"}
+  - {"id":"gene_profiles_bio18","path":"results/spatial_distribution/bio18.gene_profiles.csv.gz","description":"Spatial profiles around PHQ-associated genes with random gene set percentiles and gene and UTR lengths"}
+  - {"id":"gene_profiles_al","path":"results/spatial_distribution/al.gene_profiles.csv.gz","description":"Spatial profiles around AL-associated genes with random gene set percentiles and gene and UTR lengths"}
+  - {"id":"gene_profiles_striga","path":"results/spatial_distribution/striga.gene_profiles.csv.gz","description":"Spatial profiles around STR-associated genes with random gene set percentiles and gene and UTR lengths"}
+  - {"id":"variance_explained","path":"results/partition/variance_explained.plot_data.csv.gz","description":"Environmental variance explained by foreground, background and matched control variants"}
+  - {"id":"prediction_accuracy","path":"results/partition/prediction_performance.plot_data.csv.gz","description":"Prediction accuracy for foreground, background and matched control variants"}
+  - {"id":"sample_predictions","path":"results/partition/prediction_performance.samples.csv.gz","description":"Observed grain yield responses to drought, genetic scores and fitted values by accession"}

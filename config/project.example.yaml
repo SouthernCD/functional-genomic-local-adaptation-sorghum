@@ -1,0 +1,41 @@
+project:
+  name: functional-genomic-local-adaptation-sorghum
+
+remote:
+  machine_profile: <remote-machine-profile-id>
+  project_root: <absolute-remote-project-directory>
+
+jupyter:
+  server:
+    node_role: <interactive-compute-node-role>
+    environment:
+      manager: <micromamba-conda-module-or-other>
+      name: <jupyter-server-environment>
+      activation_script: <absolute-activation-script>
+  kernel:
+    environment:
+      manager: <micromamba-conda-module-or-other>
+      name: <notebook-kernel-environment>
+      activation_script: <absolute-activation-script>
+    kernelspec: <kernelspec-id>
+  same_environment: <true-or-false>
+  ports:
+    local: <local-port>
+    remote: <remote-port>
+
+resources:
+  interactive:
+    execution_mode: <direct-or-scheduler>
+    cores: <integer>
+    memory_gb: <integer>
+  environmental_gwas:
+    # Example values only. Adjust these to the resources allocated to notebook 02.
+    cores: 4
+    memory_gb: 32
+  heavy_analysis:
+    execution_mode: <scheduler-or-manual>
+    scheduler: <scheduler-name>
+    queue: <queue-name>
+
+sync:
+  task_label: <vscode-sync-task-label>

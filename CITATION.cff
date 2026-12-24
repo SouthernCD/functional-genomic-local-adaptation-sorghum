@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this source code or these research notebooks, please cite the associated paper using the preferred citation below."
+title: "Genomics of global sorghum populations reveals the functional landscape of environmental adaptation"
+type: software
+version: 1.0.0
+doi: "10.5281/zenodo.25583042"
+authors:
+  - family-names: Xu
+    given-names: Yuxing
+    orcid: "https://orcid.org/0000-0002-7801-8759"
+  - family-names: Das
+    given-names: Aayudh
+    orcid: "https://orcid.org/0000-0001-8892-5398"
+  - family-names: Cruet-Burgos
+    given-names: Clara
+    orcid: "https://orcid.org/0000-0002-0720-2444"
+  - family-names: Morris
+    given-names: Geoffrey P.
+    orcid: "https://orcid.org/0000-0002-3067-3359"
+  - family-names: Lasky
+    given-names: Jesse R.
+    orcid: "https://orcid.org/0000-0001-7688-5296"
+repository-code: "https://github.com/SouthernCD/functional-genomic-local-adaptation-sorghum"
+license: MIT
+
+# Replace this preprint citation with the published article when available.
+preferred-citation:
+  type: article
+  title: "Functional genomic map of local adaptation in sorghum to guide allele mining"
+  authors:
+    - family-names: Xu
+      given-names: Yuxing
+    - family-names: Das
+      given-names: Aayudh
+    - family-names: Cruet-Burgos
+      given-names: Clara
+    - family-names: Morris
+      given-names: Geoffrey P.
+    - family-names: Lasky
+      given-names: Jesse R.
+  journal: bioRxiv
+  year: 2026
+  month: 5
+  doi: "10.64898/2026.05.17.725773"
+  url: "https://www.biorxiv.org/content/10.64898/2026.05.17.725773v1.full"
+
